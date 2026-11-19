@@ -62,3 +62,34 @@ The sandbox has no network access and must not be given database credentials. Do
 The standalone Python parser remains available for parsing-only requests:
 
     python3 /workspace/property-search-parser.py "USER QUERY"
+
+## Week 4: Multi-turn property search
+
+For a local, single-session demonstration, use the sandbox conversation client:
+
+    python3 /workspace/idx-conversation.py "USER MESSAGE"
+
+To include sold comparables when the property search becomes ready:
+
+    python3 /workspace/idx-conversation.py "USER MESSAGE" --comps
+
+Pass each user message as one safely quoted command-line argument. Send each message separately.
+
+The persistent Mac conversation worker maintains the demonstration session across messages. It combines search preferences, asks follow-up questions for missing city, budget, and property type, and queries MLS when sufficient information is available.
+
+Response statuses:
+
+- followup: display the returned question and collect the next message
+- ready: display the returned property cards and optional sold comparables
+- reset: search preferences were cleared
+- error: processing failed; do not invent results
+
+Each response includes a requestId. The client verifies that the response ID matches the submitted request.
+
+To clear the demonstration session:
+
+    python3 /workspace/idx-conversation.py "reset"
+
+This client uses one fixed demonstration session. It is not suitable for concurrent users or authenticated multi-user deployment. Do not expose this workflow to untrusted users, accept caller-supplied identities as authenticated, or connect personal accounts.
+
+The persistent conversation worker and local MLS database worker must be running on the Mac. Database credentials must remain on the Mac, outside Docker. MLS operations must remain read-only.
