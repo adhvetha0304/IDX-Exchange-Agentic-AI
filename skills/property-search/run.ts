@@ -1,3 +1,4 @@
+import { validatePropertyFilters } from "./validate_filters.ts";
 import { parsePropertyQuery } from "./parser.ts";
 import { searchActiveListings } from "./search.ts";
 import { getSoldComps } from "./comps.ts";
@@ -13,7 +14,7 @@ async function main(): Promise<void> {
     throw new Error('Usage: node ... run.ts "property search" [--comps]');
   }
 
-  const filters = await parsePropertyQuery(userQuery);
+  const filters = validatePropertyFilters(await parsePropertyQuery(userQuery));
   const listings = await searchActiveListings(filters, 1, 10);
 
   console.log(`Found ${listings.length} listings on page 1.`);
@@ -35,11 +36,17 @@ async function main(): Promise<void> {
   }
 }
 
-try {
-  await main();
-} catch (error) {
-  console.error("Property search failed:", error);
-  process.exitCode = 1;
-} finally {
-  await pool.end();
+async function run(): Promise<void> {
+  try {
+    await main();
+  } catch (error) {
+    console.error("Property search failed:", error);
+    process.exitCode = 1;
+  } finally {
+    await pool.end();
+  }
 }
+
+void run().catch(() => {
+  process.exitCode = 1;
+});
