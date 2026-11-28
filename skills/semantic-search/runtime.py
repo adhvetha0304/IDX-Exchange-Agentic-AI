@@ -5,6 +5,7 @@ from contextlib import closing
 
 from database import connect_database
 from service import search_properties
+from gemini_embeddings import MODEL as GEMINI_MODEL
 
 ROOT = Path(__file__).resolve().parent
 INDEX = ROOT / ".index" / "embeddings.sqlite3"
@@ -44,7 +45,7 @@ def disabled_embedder(text):
     raise RuntimeError("External embedding requests are disabled.")
 
 
-def run_search(question, embedder=disabled_embedder):
+def run_search(question, embedder=disabled_embedder, model=GEMINI_MODEL):
     load_database_config()
 
     if INDEX.is_symlink() or INDEX.parent.is_symlink() or not INDEX.is_file():
@@ -60,6 +61,6 @@ def run_search(question, embedder=disabled_embedder):
         try:
             with closing(sqlite3.connect(INDEX.as_uri() + "?mode=ro", uri=True)) as store:
                 store.execute("BEGIN")
-                return search_properties(database, store, question, embedder)
+                return search_properties(database, store, question, embedder, model)
         finally:
             database.rollback()

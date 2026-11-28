@@ -46,7 +46,11 @@ def inspect_coverage(database, store, model=MODEL):
     }
 
 
-def build_index(database, store, embedder, model=MODEL):
+def build_index(database, store, embedder, model=MODEL, max_generated=None):
+    if max_generated is not None:
+        if type(max_generated) is not int or not 1 <= max_generated <= 900:
+            raise ValueError("Invalid embedding generation limit.")
+
     if not callable(embedder):
         raise ValueError("An explicitly supplied embedder is required.")
 
@@ -59,6 +63,8 @@ def build_index(database, store, embedder, model=MODEL):
 
         if index_listing(store, row, embedder, model):
             generated += 1
+            if max_generated is not None and generated >= max_generated:
+                break
         else:
             cached += 1
 

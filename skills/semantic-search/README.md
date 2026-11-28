@@ -56,3 +56,54 @@ The required embedding model integration is implemented but genuine embedding ge
 Duplicate MLS identifiers are handled at the storage level; duplicate-property deduplication is not implemented.
 
 Full Week 6 functional acceptance remains pending authorized embedding generation and live top-five semantic search validation.
+
+## Gemini embedding integration
+
+The semantic search runtime uses gemini-embedding-001 with 1536-dimensional embeddings. The original OpenAI implementation is retained as an alternative.
+
+Document embeddings use RETRIEVAL_DOCUMENT and search queries use RETRIEVAL_QUERY. Embeddings from different models are stored separately.
+
+The indexing workflow supports bounded generation, persistent caching, stale embedding detection and resuming interrupted indexing.
+
+Local request limits are 60 requests per rolling minute and 900 requests per rolling 24 hours. An estimated input budget of 24000 tokens per minute is also enforced. Provider-side limits remain authoritative.
+
+## Commands
+
+Check index coverage without external API requests:
+
+    .venv/bin/python skills/semantic-search/manage_index.py status
+
+Run the worker with external embedding requests disabled:
+
+    .venv/bin/python skills/semantic-search/worker.py
+
+Run regression tests:
+
+    .venv/bin/python skills/semantic-search/test_semantic.py
+    .venv/bin/python skills/semantic-search/test_gemini_workflow.py
+
+The management CLI supports authorized indexing and semantic search. The worker also supports an explicitly authorized Gemini mode.
+
+External processing requires IDX approval and an approved free-tier internship API key. API keys are entered through hidden terminal input and are not persisted by these commands.
+
+## Validation results
+
+- Gemini API connectivity verified.
+- Eight successful embedding requests using fictional descriptions.
+- Six fictional properties indexed and ranked using real embeddings.
+- Correct semantic match ranked first.
+- Top-five cosine similarity retrieval verified.
+- Repeated indexing reused cached embeddings.
+- Six permanent regression tests passed.
+- Local MLS database connectivity verified.
+- Isolated Docker-to-Mac bridge verified in API-disabled mode.
+
+## Remaining limitations
+
+The MLS database contains 39067 active records at the time of testing. Real MLS embeddings have not been generated.
+
+Full MLS indexing and live agent acceptance testing remain pending approval for external data processing and a practical indexing strategy within the free-tier limits.
+
+The local quota tracker does not account for requests made outside this application. The token budget is an estimate rather than an exact provider token count.
+
+No personal accounts or paid API services are required by the tested workflow.

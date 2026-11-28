@@ -97,7 +97,52 @@ def process_request(workspace, search=run_search):
     return True
 
 
+def create_search(*, authorized=False):
+    if authorized is not True:
+        return run_search
+
+    import getpass
+    import warnings
+
+    from runtime import INDEX
+    from manage_index import make_embedder
+    from quota import RequestQuota
+
+    warnings.simplefilter("error", getpass.GetPassWarning)
+
+    if INDEX.is_symlink() or INDEX.parent.is_symlink() or not INDEX.is_file():
+        raise RuntimeError("Invalid index path.")
+
+    quota_path = INDEX.parent / "quota.sqlite3"
+
+    if quota_path.is_symlink():
+        raise RuntimeError("Invalid quota path.")
+
+    key = getpass.getpass("Existing free-tier IDX Gemini API key: ").strip()
+
+    if not key:
+        raise RuntimeError("Missing API key.")
+
+    quota = RequestQuota(quota_path)
+
+    embedder = make_embedder(
+        key, quota, "RETRIEVAL_QUERY", authorized=True
+    )
+
+    def search(question):
+        return run_search(question, embedder)
+
+    return search
+
+
 def main():
+    import argparse
+
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--authorized", action="store_true")
+    args = parser.parse_args()
+
+    os.umask(0o077)
     if not WORKSPACE.is_dir() or WORKSPACE.resolve() != WORKSPACE:
         raise RuntimeError("Invalid internship workspace.")
 
@@ -106,10 +151,12 @@ def main():
 
     with os.fdopen(fd, "w") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        print("IDX semantic search worker started in API-disabled mode.", flush=True)
+        search = create_search(authorized=args.authorized)
+        mode = "authorized Gemini" if args.authorized else "API-disabled"
+        print(f"IDX semantic search worker started in {mode} mode.", flush=True)
 
         while True:
-            process_request(WORKSPACE)
+            process_request(WORKSPACE, search)
             time.sleep(0.3)
 
 
