@@ -3,6 +3,7 @@ import type { PropertyFilters } from "./parser.ts";
 import { query } from "./db.ts";
 
 export interface ListingRow extends RowDataPacket {
+  id: number;
   L_ListingID: string;
   L_DisplayId: string | null;
   L_Address: string | null;
@@ -38,7 +39,7 @@ export async function searchActiveListings(
 
   let sql = `
     SELECT
-      L_ListingID, L_DisplayId, L_Address, L_City, L_Zip,
+      id, L_ListingID, L_DisplayId, L_Address, L_City, L_Zip,
       L_SystemPrice AS price,
       L_Keyword2 AS beds,
       LM_Dec_3 AS baths,

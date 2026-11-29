@@ -18,7 +18,8 @@ export function formatListingCard(listing: ListingRow): string {
     "Type: " + display(listing.type),
     "Days on market: " + display(listing.DaysOnMarket),
     "Photos available: " + display(listing.PhotoCount),
-    "Listing ID: " + display(listing.L_ListingID)
+    "Listing ID: " + display(listing.L_ListingID),
+    "Internal ID: " + display(listing.id)
   ].join("\n");
 }
 
