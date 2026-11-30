@@ -55,7 +55,7 @@ def search_properties(database, store, query, embedder, model=MODEL):
         }
 
     query_vector = embedder(query.strip())
-    validate_vector(query_vector)
+    validate_vector(query_vector, model)
 
     ranked = []
 

@@ -7,7 +7,7 @@ import time
 import uuid
 from pathlib import Path
 
-from runtime import run_search
+from runtime import run_local_search as run_search
 
 WORKSPACE = Path.home() / ".openclaw-idx-internship" / "sandboxes" / "workspace-18a1dc58f08c28157fa44e9a89e4b866"
 

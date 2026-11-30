@@ -26,6 +26,8 @@ def run_recommendation(listing_id):
         try:
             with closing(sqlite3.connect(INDEX.as_uri() + "?mode=ro", uri=True)) as store:
                 store.execute("BEGIN")
-                return recommend_properties(connection, store, listing_id)
+                return recommend_properties(connection, store, listing_id, model=LOCAL_MODEL)
         finally:
             connection.rollback()
+
+from local_embeddings import MODEL as LOCAL_MODEL

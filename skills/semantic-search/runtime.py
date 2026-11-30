@@ -61,6 +61,21 @@ def run_search(question, embedder=disabled_embedder, model=GEMINI_MODEL):
         try:
             with closing(sqlite3.connect(INDEX.as_uri() + "?mode=ro", uri=True)) as store:
                 store.execute("BEGIN")
+                if model == LOCAL_MODEL:
+                    from faiss_search import search_faiss
+                    return search_faiss(database, store, question, embedder)
                 return search_properties(database, store, question, embedder, model)
         finally:
             database.rollback()
+
+
+from local_embeddings import MODEL as LOCAL_MODEL
+from restricted_embeddings import get_query_embedding
+
+
+def run_local_search(question):
+    return run_search(
+        question,
+        embedder=get_query_embedding,
+        model=LOCAL_MODEL
+    )

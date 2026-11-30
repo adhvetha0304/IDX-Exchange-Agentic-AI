@@ -16,8 +16,10 @@ def initialize_store(connection):
     connection.commit()
 
 
-def validate_vector(vector):
-    if not isinstance(vector, list) or len(vector) != 1536:
+def validate_vector(vector, model=None):
+    dimensions = 384 if model == "BAAI/bge-small-en-v1.5" else 1536
+
+    if not isinstance(vector, list) or len(vector) != dimensions:
         raise ValueError("Invalid embedding dimensions.")
 
     if any(type(x) not in (int, float) or not math.isfinite(x) for x in vector):
@@ -28,7 +30,7 @@ def validate_vector(vector):
 
 
 def save_embedding(connection, listing_id, model, text_hash, vector):
-    validate_vector(vector)
+    validate_vector(vector, model)
 
     connection.execute("""
         INSERT INTO listing_embeddings
@@ -52,7 +54,7 @@ def load_embedding(connection, listing_id, model, text_hash):
         return None
 
     vector = json.loads(row[0])
-    validate_vector(vector)
+    validate_vector(vector, model)
     return vector
 
 
@@ -64,5 +66,5 @@ def load_embeddings(connection, model):
 
     for listing_id, embedding in cursor:
         vector = json.loads(embedding)
-        validate_vector(vector)
+        validate_vector(vector, model)
         yield {"listing_id": listing_id, "embedding": vector}
