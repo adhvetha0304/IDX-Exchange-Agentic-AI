@@ -1,0 +1,49 @@
+# Email Automation
+
+The email service uses property search, market statistics
+and recommendation results to prepare client emails.
+
+## Supported emails
+
+- Property summaries with available comparable sales
+- Alerts for matching properties in saved searches
+- Weekly market reports
+- Property recommendation digests
+
+## Modules
+
+- email_templates.py: email content and recipient validation
+- email_queue.py: draft storage and approval workflow
+- email_triggers.py: property alerts and weekly report triggers
+- email_service.py: integration with existing agents
+
+## Approval workflow
+
+Every draft starts with pending_approval status.
+A draft can be approved or rejected after review.
+Unapproved and rejected drafts cannot proceed to delivery.
+Approved drafts can be previewed, but delivery is disabled.
+
+## Testing
+
+All four email types were tested using synthetic data
+and actual MLS results through the isolated Docker sandbox.
+
+Tests also covered duplicate alerts, weekly report
+deduplication, input validation, approval enforcement
+and response formatting.
+
+## Current limitations
+
+Saved searches, draft storage and report tracking are
+maintained in memory for the local demonstration.
+
+Saved-search checks and weekly reports require explicit
+invocation. Continuous monitoring and persistent scheduling
+are not enabled.
+
+Independent search sessions, photo attachments,
+authenticated reviewers and authorized email delivery
+remain pending.
+
+No actual emails are sent.
