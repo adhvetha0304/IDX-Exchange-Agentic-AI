@@ -29,3 +29,5 @@ mysql-config/
 # Logs
 *.log
 node_modules/
+
+/skills/property-search/.saved-search.lock

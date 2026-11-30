@@ -1,0 +1,101 @@
+from email_service import EmailService
+from formatting import remove_emojis
+
+
+class EmailCommands:
+
+    def __init__(self, assistant, call_agent):
+        self.assistant = assistant
+        self.service = EmailService(call_agent)
+
+    def format_draft(self, draft):
+        return remove_emojis(
+            f"Email draft\n"
+            f"Draft ID: {draft['draftId']}\n"
+            f"Status: {draft['status']}\n"
+            f"To: {draft['to']}\n"
+            f"Subject: {draft['subject']}\n\n"
+            f"{draft['body']}\n\n"
+            "No email has been sent."
+        )
+
+    def handle(self, message):
+        parts = message.split()
+
+        if not parts or parts[0].lower() != "/email":
+            return None
+
+        if len(parts) == 3 and parts[1] == "summary":
+            draft = self.service.property_summary(
+                parts[2], self.assistant.propertyCards
+            )
+            return self.format_draft(draft)
+
+        if len(parts) >= 4 and parts[1] == "market":
+            draft = self.service.market_report(
+                parts[2], " ".join(parts[3:])
+            )
+            if draft is None:
+                return "This week's report has already been prepared."
+            return self.format_draft(draft)
+
+        if len(parts) >= 4 and parts[1] == "recommend":
+            listing_id = self.assistant.session.select_listing(
+                " ".join(parts[3:])
+            )
+
+            if listing_id is None:
+                return "Please select a property from the displayed results."
+
+            draft = self.service.recommendation_digest(
+                parts[2], listing_id
+            )
+            return self.format_draft(draft)
+
+        if len(parts) >= 5 and parts[1] == "save":
+            self.service.triggers.save_search(
+                parts[2], parts[3], " ".join(parts[4:])
+            )
+            return "Search saved for this session. No email has been sent."
+
+        if len(parts) == 3 and parts[1] == "check":
+            draft = self.service.check_saved_search(parts[2])
+
+            if draft is None:
+                return "No additional matching properties found in the returned results."
+
+            return self.format_draft(draft)
+
+        if len(parts) == 3 and parts[1] == "preview":
+            return self.format_draft(
+                self.service.queue.preview(parts[2])
+            )
+
+        if len(parts) == 3 and parts[1] in ("approve", "reject"):
+            draft = self.service.queue.review(
+                parts[2], parts[1]
+            )
+            return (
+                f"Draft status: {draft['status']}. "
+                "No email has been sent."
+            )
+
+        if len(parts) == 3 and parts[1] == "delivery":
+            result = self.service.queue.delivery_preview(parts[2])
+            return (
+                f"Delivery status: {result['status']}. "
+                "No email has been sent."
+            )
+
+        return (
+            "Email commands:\n"
+            "/email summary RECIPIENT\n"
+            "/email market RECIPIENT CITY\n"
+            "/email recommend RECIPIENT first one\n"
+            "/email save SEARCH_ID RECIPIENT QUERY\n"
+            "/email check SEARCH_ID\n"
+            "/email preview DRAFT_ID\n"
+            "/email approve DRAFT_ID\n"
+            "/email reject DRAFT_ID\n"
+            "/email delivery DRAFT_ID"
+        )

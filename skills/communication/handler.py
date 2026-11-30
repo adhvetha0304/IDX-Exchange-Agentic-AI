@@ -1,13 +1,15 @@
 from threading import Lock
 from formatting import format_for_whatsapp
+from email_commands import EmailCommands
 
 
 class WhatsAppHandler:
 
-    def __init__(self, assistant):
+    def __init__(self, assistant, call_agent=None):
         self.assistant = assistant
         self.user_id = "idx-demo-user"
         self.lock = Lock()
+        self.email = EmailCommands(assistant, call_agent) if call_agent is not None else None
 
     def handle(self, message, user_id):
         if user_id != self.user_id:
@@ -23,7 +25,13 @@ class WhatsAppHandler:
 
         with self.lock:
             try:
+                if self.email is not None:
+                    draft = self.email.handle(message)
+                    if draft is not None:
+                        return draft
                 result = self.assistant.handle(message)
+                if message.casefold() == 'reset' and self.email is not None:
+                    self.email = EmailCommands(self.assistant, self.email.service.call_agent)
                 return format_for_whatsapp(result)
             except Exception:
                 return "Sorry, I hit an issue. Please try again."

@@ -63,7 +63,7 @@ class EmailService:
 
             query = self.triggers.searches[search_id]["query"]
 
-        result = self.fetch("propertySearchAgent", query)
+        result = self.fetch("savedSearchAgent", query)
         listings = []
 
         for card in result.get("listingCards", [])[:10]:

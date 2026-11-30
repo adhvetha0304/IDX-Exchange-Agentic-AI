@@ -32,7 +32,10 @@ async function main(): Promise<void> {
     !request ||
     typeof request !== "object" ||
     Array.isArray(request) ||
-    Object.keys(request).some(k => !["query", "filters", "includeComps"].includes(k)) ||
+    (request.requestId !== undefined &&
+      (typeof request.requestId !== "string" ||
+       !/^[a-f0-9]{32}$/.test(request.requestId))) ||
+    Object.keys(request).some(k => !["requestId", "query", "filters", "includeComps"].includes(k)) ||
     (("query" in request) === ("filters" in request)) ||
     (request.query !== undefined &&
       (typeof request.query !== "string" ||
@@ -54,11 +57,15 @@ async function main(): Promise<void> {
   const listings = await searchActiveListings(filters, 1, 10);
 
   const result: {
+    requestId?: string;
+    status: "ready";
     city: string;
     listingCount: number;
     listingCards: string[];
     soldCards?: string[];
   } = {
+    requestId: request.requestId,
+    status: "ready",
     city: filters.city,
     listingCount: listings.length,
     listingCards: listings.map(formatListingCard)

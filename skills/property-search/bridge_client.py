@@ -3,6 +3,7 @@ import json
 import os
 import sys
 import time
+import uuid
 from pathlib import Path
 
 WORKSPACE = Path("/workspace")
@@ -20,13 +21,16 @@ def main():
     if REQUEST.exists() or REQUEST.is_symlink():
         raise RuntimeError("Another search request is already pending.")
 
-    if RESPONSE.is_symlink():
-        raise RuntimeError("Unexpected response file.")
+    if RESPONSE.exists() or RESPONSE.is_symlink():
+        raise RuntimeError("Unexpected or stale response file.")
 
-    RESPONSE.unlink(missing_ok=True)
-
-    payload = {"query": query, "includeComps": include_comps}
-    temporary = WORKSPACE / "idx-search-request.tmp"
+    request_id = uuid.uuid4().hex
+    payload = {
+        "requestId": request_id,
+        "query": query,
+        "includeComps": include_comps
+    }
+    temporary = WORKSPACE / f"idx-search-request-{request_id}.tmp"
 
     if temporary.exists() or temporary.is_symlink():
         raise RuntimeError("Temporary request file already exists.")
@@ -34,12 +38,30 @@ def main():
     try:
         with temporary.open("x", encoding="utf-8") as f:
             json.dump(payload, f)
-        os.replace(temporary, REQUEST)
+        temporary.chmod(0o600)
+
+        if REQUEST.exists() or REQUEST.is_symlink():
+            raise RuntimeError("Search bridge is busy.")
+
+        os.link(temporary, REQUEST)
+        temporary.unlink()
 
         deadline = time.monotonic() + 30
         while time.monotonic() < deadline:
-            if RESPONSE.exists():
+            if RESPONSE.is_symlink():
+                raise RuntimeError("Unexpected response file.")
+
+            if not REQUEST.exists() and RESPONSE.exists():
                 data = json.loads(RESPONSE.read_text(encoding="utf-8"))
+
+                if data.get("requestId") != request_id:
+                    raise RuntimeError("Search response ID mismatch.")
+
+                RESPONSE.unlink()
+
+                if data.get("status") != "ready":
+                    raise RuntimeError("Property search failed.")
+
                 print(json.dumps(data, indent=2))
                 return
             time.sleep(0.5)

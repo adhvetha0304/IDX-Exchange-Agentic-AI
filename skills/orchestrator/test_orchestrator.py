@@ -38,7 +38,14 @@ class OrchestratorTests(unittest.TestCase):
         for name in AGENTS:
             registry.register(name, lambda value: {"status": "ready"})
 
-        self.assertEqual(len(registry.agents), 5)
+        self.assertEqual(set(registry.agents), {
+            "propertySearchAgent",
+            "marketStatsAgent",
+            "recommendationAgent",
+            "ragAgent",
+            "emailDraftAgent",
+            "semanticSearchAgent"
+        })
 
         with self.assertRaises(ValueError):
             registry.register("unknown", lambda value: {})

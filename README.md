@@ -8,7 +8,7 @@ This repository contains my work for the Agentic AI internship at IDX Exchange.
 
 The project involves building an AI-powered real estate assistant using OpenClaw, Python, TypeScript, and MySQL. The main goal is to develop an agent that can understand natural language property queries, search MLS databases, and eventually support features such as market analysis, property recommendations, and conversational interactions.
 
-The project is being developed in stages, with each week focusing on a different component of the system.
+The project is organized into weekly milestones covering the individual agents, their integration and the final capstone.
 
 ## Technology Stack
 
@@ -20,6 +20,10 @@ The project is being developed in stages, with each week focusing on a different
 - **Pandas and NumPy** — Data processing and numerical computing
 - **Scikit-learn** — Machine learning utilities
 - **SQLAlchemy and MySQL Connector** — Database connectivity
+
+- **Sentence Transformers and FAISS** — Local embeddings and vector search
+- **SQLite** — Embedding and knowledge caching
+- **Docker** — Isolated agent execution
 
 ## Development Progress
 
@@ -75,26 +79,92 @@ I tested the parser against 12 different property queries, and all 12 tests pass
 
 ### Week 3 — MySQL Property Search Integration
 
-**Status: In progress**
+Implemented parameterized property searches against the local MLS database, including pagination, formatted listing cards and sold comparables.
 
-The next step is to connect the structured filters from Week 2 to the MySQL database so that the agent can retrieve actual property listings.
+### Week 4 — Conversational Property Search
 
-This will involve building parameterized SQL queries, adding pagination, formatting property results, and retrieving comparable sold properties.
+Added session memory, follow-up questions and incremental search filters so users can refine their property preferences across multiple messages.
 
-## Development Areas
+### Week 5 — Market Statistics
 
-The project will continue to cover the following areas:
+Implemented median and average closing prices, days on market, price per square foot, list-to-close ratios, active inventory and monthly market trends.
 
-- Natural language processing
-- Database querying and integration
-- Conversational AI and session memory
-- Market analysis and property recommendations
-- AI agent orchestration
-- Retrieval and recommendation techniques
-- Application testing and validation
+[Market Statistics Skill](skills/market-stats/SKILL.md)
+
+### Week 6 — Semantic Property Search
+
+Implemented local semantic search using BGE embeddings, SQLite caching and FAISS.
+
+The tested index covers 39,067 active listing records with 384-dimensional embeddings. Cached embeddings can be reused without repeated model inference.
+
+[Semantic Search](skills/semantic-search/)
+
+### Week 7 — Property Recommendations
+
+Implemented property recommendations combining semantic similarity with structured property characteristics.
+
+Historical sold properties are used to calculate indicative comparable-sale price estimates.
+
+[Recommendation Agent](skills/recommendation/)
+
+### Week 8 — Retrieval-Augmented Generation
+
+Implemented document ingestion, overlapping text chunks, local embeddings and top-four context retrieval.
+
+Local retrieval has been tested using market knowledge. Official reference documents and answer generation are pending.
+
+[RAG Agent](skills/rag/)
+
+### Week 9 — Multi-Agent Orchestration
+
+Integrated property search, market statistics, semantic search, recommendations, knowledge retrieval and email drafting into a shared orchestration layer.
+
+The system supports mixed requests and follow-up property selections. Local orchestration has been tested; live model-driven OpenClaw execution remains pending.
+
+[Orchestrator](skills/orchestrator/)
+
+### Week 10 — Communication Interface
+
+Implemented a local communication handler with formatted property results, market summaries, recommendations and conversation memory.
+
+The local interface has been tested against the MLS database. Live WhatsApp connectivity remains pending.
+
+[Communication Module](skills/communication/)
+
+### Week 11 — Email Workflows
+
+Implemented property summary drafts, saved-search alerts, weekly market reports and recommendation digests.
+
+Drafts require human approval. Live email delivery is disabled pending dedicated account configuration. Saved-search and weekly-report triggers have been tested locally, without a persistent scheduler.
+
+### Week 12 — Capstone Integration
+
+Completed local integration testing across the core MLS agents, including semantic search, recommendation handoffs and comparable-sale presentation.
+
+Capstone documentation:
+
+- [System Architecture](docs/capstone/ARCHITECTURE.md)
+- [MLS Schema Annotations](docs/capstone/MLS_SCHEMA.md)
+
+## Data Sources
+
+- rets_property: Active property listings.
+- california_sold: Historical sold properties and market statistics.
 
 ## Data and Security
 
-The MLS datasets are stored locally and are not included in this repository. Database credentials, API keys, and other sensitive configuration files are also excluded.
+MLS datasets, database credentials, API keys and generated indexes are stored locally and excluded from Git.
 
-The database integration will use controlled queries to retrieve only the information needed for each request.
+The Docker sandbox has no network access and uses a read-only root filesystem with restricted privileges.
+
+Database operations use parameterized read-only queries. Local embedding processing avoids external model API requests.
+
+Email delivery requires explicit approval. Personal accounts are not part of the intended project workflow.
+
+## Current Status
+
+Core property search, market analytics, semantic search, recommendations and local communication workflows have been implemented and tested.
+
+Remaining work includes official RAG document ingestion, answer generation, live OpenClaw and WhatsApp connectivity, dedicated email integration and the final demonstration.
+
+Historical analytics depend on available MLS records. Comparable-sale estimates are indicative and are not formal appraisals.

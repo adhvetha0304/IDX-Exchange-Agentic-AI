@@ -5,7 +5,8 @@ AGENTS = (
     "marketStatsAgent",
     "recommendationAgent",
     "ragAgent",
-    "emailDraftAgent"
+    "emailDraftAgent",
+    "semanticSearchAgent"
 )
 
 
@@ -15,6 +16,9 @@ def detect_intents(message):
 
     text = message.strip().lower()
     intents = []
+
+    if text.startswith(("semantic search ", "semantic search:")):
+        return ["semanticSearchAgent"]
 
     if re.search(r"\b(send|email|draft|compose|write)\b", text) and re.search(r"\b(email|mail|message)\b", text):
         return ["emailDraftAgent"]

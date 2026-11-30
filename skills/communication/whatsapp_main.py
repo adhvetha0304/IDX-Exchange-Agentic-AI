@@ -6,7 +6,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "orchestrator")
 )
 
-from assistant_runtime import Assistant
+from assistant_runtime import Assistant, call_agent
 from handler import WhatsAppHandler
 
 
@@ -48,7 +48,7 @@ def run(handler, input_stream, output_stream):
 
 
 def main():
-    handler = WhatsAppHandler(Assistant())
+    handler = WhatsAppHandler(Assistant(), call_agent)
     run(handler, sys.stdin, sys.stdout)
 
 

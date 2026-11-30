@@ -18,7 +18,7 @@ class Session:
         self.awaitingPropertyDetails = status == "followup"
 
         if status == "ready":
-            for card in result.get("listingCards", [])[:10]:
+            for card in result.get("listingCards", [])[:5]:
                 if not isinstance(card, str):
                     continue
 

@@ -6,10 +6,12 @@ from session import Session
 from email_draft import draft_email
 
 CLIENTS = {
+    "savedSearchAgent": "/workspace/idx-property-search.py",
     "propertySearchAgent": "/workspace/idx-conversation.py",
     "marketStatsAgent": "/workspace/idx_market_client.py",
     "recommendationAgent": "/workspace/idx_recommendation_client.py",
-    "ragAgent": "/workspace/idx_rag_client.py"
+    "ragAgent": "/workspace/idx_rag_client.py",
+    "semanticSearchAgent": "/workspace/idx_semantic_client.py"
 }
 
 
@@ -51,6 +53,8 @@ class Assistant:
         self.registry = AgentRegistry()
 
         for name in CLIENTS:
+            if name == "savedSearchAgent":
+                continue
             self.registry.register(
                 name, lambda value, name=name: call_agent(name, value)
             )
@@ -75,12 +79,50 @@ class Assistant:
 
         if properties.get("status") == "ready":
             self.propertyCards = [
-                card for card in properties.get("listingCards", [])[:10]
+                card for card in properties.get("listingCards", [])[:5]
                 if isinstance(card, str)
             ]
 
         elif properties.get("status") == "followup":
             self.propertyCards = []
+
+        for agent in ("semanticSearchAgent", "recommendationAgent"):
+            if agent not in results:
+                continue
+
+            result = results[agent]
+            self.propertyCards = []
+
+            if result.get("status") == "ready":
+                for listing in result.get("results", [])[:5]:
+                    listing_id = str(listing.get("listing_id", ""))
+
+                    if not listing_id.isdigit():
+                        self.propertyCards = []
+                        break
+
+                    if not 0 < int(listing_id) <= 2**63 - 1:
+                        self.propertyCards = []
+                        break
+
+                    card = [
+                        f"Internal ID: {listing_id}",
+                        f"Address: {listing.get('address', 'Unavailable')}",
+                        f"City: {listing.get('city', 'Unavailable')}",
+                        f"Price: {listing.get('price', 'Unavailable')}",
+                        f"Bedrooms: {listing.get('bedrooms', 'Unavailable')}",
+                        f"Bathrooms: {listing.get('bathrooms', 'Unavailable')}",
+                        f"Sq ft: {listing.get('square_feet', listing.get('sqft', 'Unavailable'))}"
+                    ]
+
+                    self.propertyCards.append(chr(10).join(card))
+
+            self.session.remember_properties({
+                "status": "ready",
+                "listingCards": self.propertyCards
+            })
+
+            self.session.lastIntent = agent
 
         if market.get("status") == "ready":
             summary = market.get("message")
