@@ -4,6 +4,7 @@ from contextlib import closing
 
 from documents import load_documents
 from rag_service import answer_question, disabled_model
+from restricted_generator import generate_answer
 
 ROOT = Path(__file__).resolve().parent
 INDEX = ROOT / ".index" / "knowledge.sqlite3"
@@ -15,7 +16,7 @@ from local_embeddings import MODEL
 from restricted_embeddings import get_query_embedding
 
 
-def run_rag(question, embedder=get_query_embedding, generator=disabled_model):
+def run_rag(question, embedder=get_query_embedding, generator=generate_answer):
     if INDEX.parent.is_symlink() or INDEX.is_symlink() or not INDEX.is_file():
         raise RuntimeError("Invalid knowledge index.")
 

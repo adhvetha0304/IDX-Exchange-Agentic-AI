@@ -111,7 +111,7 @@ Historical sold properties are used to calculate indicative comparable-sale pric
 
 Implemented document ingestion, overlapping text chunks, local embeddings and top-four context retrieval.
 
-Local retrieval has been tested using market knowledge. Official reference documents and answer generation are pending.
+Indexed the official Real Estate Data Analyst Primer, Trestle metadata documentation and an Irvine market summary into 273 chunks. Local BGE retrieval and Qwen2.5-1.5B-Instruct answer generation have been tested, including the Docker bridge and insufficient-context handling.
 
 [RAG Agent](skills/rag/)
 
@@ -165,6 +165,6 @@ Email delivery requires explicit approval. Personal accounts are not part of the
 
 Core property search, market analytics, semantic search, recommendations and local communication workflows have been implemented and tested.
 
-Remaining work includes official RAG document ingestion, answer generation, live OpenClaw and WhatsApp connectivity, dedicated email integration and the final demonstration.
+Remaining work includes live OpenClaw and WhatsApp connectivity, dedicated email integration and the final demonstration.
 
 Historical analytics depend on available MLS records. Comparable-sale estimates are indicative and are not formal appraisals.

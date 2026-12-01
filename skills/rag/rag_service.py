@@ -65,7 +65,7 @@ def answer_question(connection, question, chunks, model,
     question_embedding = embedder(question.strip())
 
     retrieved = retrieve_chunks(
-        connection, question_embedding, model, active_ids
+        connection, question_embedding, model, active_ids, question
     )
 
     retrieved = [chunk for chunk in retrieved if chunk["score"] > 0]
@@ -81,6 +81,13 @@ def answer_question(connection, question, chunks, model,
 
     if not isinstance(answer, str) or not answer.strip():
         raise RuntimeError("Invalid generated answer.")
+
+    if answer.strip() == "The supplied context does not contain this information.":
+        return {
+            "status": "insufficient_context",
+            "answer": None,
+            "sources": []
+        }
 
     return {
         "status": "ready",

@@ -30,7 +30,7 @@ def search(question, workspace=Path("/workspace")):
     finally:
         temporary.unlink(missing_ok=True)
 
-    deadline = time.monotonic() + 120
+    deadline = time.monotonic() + 300
 
     while time.monotonic() < deadline:
         if not os.path.lexists(request) and os.path.lexists(response):
@@ -40,7 +40,7 @@ def search(question, workspace=Path("/workspace")):
                 info = os.fstat(file.fileno())
 
                 if not stat.S_ISREG(info.st_mode) or info.st_size > 65536:
-                    raise RuntimeError("Invalid semantic response.")
+                    raise RuntimeError("Invalid RAG response.")
 
                 data = file.read(65537)
 

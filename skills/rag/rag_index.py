@@ -1,4 +1,5 @@
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -68,7 +69,7 @@ def build_index(connection, chunks, model, embedder):
     return {"generated": generated, "cached": cached}
 
 
-def retrieve_chunks(connection, question_embedding, model, active_ids):
+def retrieve_chunks(connection, question_embedding, model, active_ids, question=None):
     ranked = []
 
     rows = connection.execute("""
@@ -91,4 +92,13 @@ def retrieve_chunks(connection, question_embedding, model, active_ids):
             "score": score
         })
 
-    return sorted(ranked, key=lambda row: (-row["score"], row["id"]))[:4]
+    fields = re.findall(r"\b[A-Z][a-z]+(?:[A-Z][A-Za-z0-9]+)+\b", question or "")
+
+    def rank(row):
+        matches = sum(
+            bool(re.search(r"\b" + re.escape(field) + r"\b", row["text"], re.IGNORECASE))
+            for field in fields
+        )
+        return (-matches, -row["score"], row["id"])
+
+    return sorted(ranked, key=rank)[:4]
