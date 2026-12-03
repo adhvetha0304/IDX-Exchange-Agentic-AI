@@ -6,6 +6,26 @@ const cases: Array<{
   expected: Partial<PropertyFilters>;
 }> = [
   {
+    query: "My budget is $2 million",
+    expected: { maxPrice: 2000000 }
+  },
+  {
+    query: "Budget of $1.5M",
+    expected: { maxPrice: 1500000 }
+  },
+  {
+    query: "Single-family home",
+    expected: { type: "SingleFamilyResidence" }
+  },
+  {
+    query: "Detached homes",
+    expected: { type: "SingleFamilyResidence" }
+  },
+  {
+    query: "Find single-family homes in Irvine under $2 million",
+    expected: { city: "Irvine", type: "SingleFamilyResidence", maxPrice: 2000000 }
+  },
+  {
     query: "Show me 3-bedroom condos in Irvine under $1.5M with a pool",
     expected: { city: "Irvine", beds: 3, type: "Condominium", maxPrice: 1500000, pool: "True" }
   },

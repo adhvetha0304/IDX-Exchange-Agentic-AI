@@ -81,7 +81,10 @@ class EmailCommands:
             )
 
         if len(parts) == 3 and parts[1] == "delivery":
-            result = self.service.queue.delivery_preview(parts[2])
+            try:
+                result = self.service.queue.delivery_preview(parts[2])
+            except PermissionError:
+                return "Delivery blocked. The draft must be approved before delivery. No email has been sent."
             return (
                 f"Delivery status: {result['status']}. "
                 "No email has been sent."

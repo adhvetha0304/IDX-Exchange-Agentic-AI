@@ -91,6 +91,20 @@ class CommunicationTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             queue.delivery_preview(draft["draftId"])
 
+    def test_delivery_block_message(self):
+        handler = WhatsAppHandler(Mock(), Mock())
+        draft = handler.email.service.queue.add(build_email(
+            "property_summary", self.recipient, cards=self.cards
+        ))
+        result = handler.handle(
+            "/email delivery " + draft["draftId"], "idx-demo-user"
+        )
+        self.assertIn("Delivery blocked", result)
+        self.assertIn("must be approved", result)
+        self.assertEqual(handler.email.service.queue.preview(
+            draft["draftId"]
+        )["status"], "pending_approval")
+
     def test_approved_delivery_disabled(self):
         queue = EmailQueue()
         draft = queue.add(build_email(

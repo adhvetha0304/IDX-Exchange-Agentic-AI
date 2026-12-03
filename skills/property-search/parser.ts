@@ -21,7 +21,7 @@ export async function parsePropertyQuery(
   query: string
 ): Promise<PropertyFilters> {
   const cityMatch = query.match(
-    /\bin\s+([A-Za-z][A-Za-z\s.-]*?)(?=\s+(?:under|below|with|above|over|at|for|that|and|priced)\b|[,?.!]|$)/i
+    /\bin\s+([A-Za-z][A-Za-z\s.-]*?)(?=\s+(?:under|below|with|above|over|at|for|that|and|priced|budget)\b|[,?.!]|$)/i
   );
 
   // Exclude HOA clauses before extracting the property price.
@@ -31,7 +31,7 @@ export async function parsePropertyQuery(
   );
 
   const priceMatch = queryWithoutHOA.match(
-    /\b(?:under|below|less than|max(?:imum)?(?: price)?(?: of)?)\s+\$?([\d,]+(?:\.\d+)?)\s*(million|thousand|[km])?(?![\w.])/i
+    /\b(?:under|below|less than|max(?:imum)?(?: price)?(?: of)?|(?:my\s+)?budget(?:\s+is|\s+of)?)\s+\$?([\d,]+(?:\.\d+)?)\s*(million|thousand|[km])?(?![\w.])/i
   );
 
   const bedsMatch = query.match(
@@ -52,6 +52,9 @@ export async function parsePropertyQuery(
 
   const typeMap: Record<string, string> = {
     "single family": "SingleFamilyResidence",
+    "single-family": "SingleFamilyResidence",
+    "detached home": "SingleFamilyResidence",
+    "detached homes": "SingleFamilyResidence",
     "condominiums": "Condominium",
     "condos": "Condominium",
     "condominium": "Condominium",

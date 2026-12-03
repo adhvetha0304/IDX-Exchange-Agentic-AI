@@ -26,7 +26,9 @@ def detect_intents(message):
     if re.search(r"\b(similar|recommend|recommendations|alternatives)\b", text):
         intents.append("recommendationAgent")
 
-    if re.search(r"\b(what does|what is|define|meaning of|explain|columns|schema|metadata)\b", text) and re.search(r"\b(dom|mls|rets|california_sold|rets_property|trestle|ratio|days on market|list-to-close)\b", text):
+    definition = re.search(r"\b(what does|define|meaning of|explain|columns|schema|metadata)\b", text)
+    statistical = re.search(r"\b(median|average|statistics|trends?|inventory|sold volume)\b", text)
+    if (definition or (not statistical and re.search(r"\bwhat is\b", text))) and re.search(r"\b(dom|mls|rets|california_sold|rets_property|trestle|ratio|days on market|list-to-close)\b", text):
         intents.append("ragAgent")
 
     if "ragAgent" not in intents and re.search(r"\b(market|median|average|trends?|inventory|statistics|sold volume|days on market|list-to-close)\b", text):
