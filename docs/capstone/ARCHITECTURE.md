@@ -31,7 +31,7 @@ flowchart TD
     RW --> DB2
     RW --> V[(SQLite embeddings)]
     KW --> KD[(Knowledge index)]
-    KD --> G[Generation - pending approval]
+    KD --> G[Local Qwen answer generation]
     D --> Q[Human approval queue]
     Q --> SMTP[Email delivery - pending]
 ~~~
@@ -42,6 +42,8 @@ flowchart TD
 - Python handles embeddings, recommendations, RAG and orchestration.
 - Local FAISS indexes cover 39,067 active listing records.
 - BGE embeddings have 384 dimensions.
+- The RAG knowledge index contains 273 chunks from 45 documents.
+- Local Qwen generation uses retrieved context and returns source references.
 - Recommendations combine semantic and structured similarity.
 - Historical sales provide indicative price assessments.
 - Conversation memory supports follow-up property selections.
@@ -61,7 +63,7 @@ flowchart TD
 ## Limitations
 
 The current implementation supports a single demonstration session.
-Official RAG documents and answer generation are pending.
-Live model-driven OpenClaw, WhatsApp and email delivery require verification.
+Official reference documents have been indexed and local RAG generation has been tested. Generated answers should still be checked against their sources.
+The attempted local inference server encountered an MPS memory limitation. Live model-driven OpenClaw execution and WhatsApp connectivity remain unverified. External email delivery is disabled.
 Comparable-sale estimates are not formal appraisals.
 Historical analytics depend on available MLS records.

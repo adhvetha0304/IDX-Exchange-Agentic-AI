@@ -23,6 +23,7 @@ The project is organized into weekly milestones covering the individual agents, 
 
 - **Sentence Transformers and FAISS** — Local embeddings and vector search
 - **SQLite** — Embedding and knowledge caching
+- **PyTorch and Transformers** — Local language model inference
 - **Docker** — Isolated agent execution
 
 ## Development Progress
@@ -145,6 +146,11 @@ Capstone documentation:
 
 - [System Architecture](docs/capstone/ARCHITECTURE.md)
 - [MLS Schema Annotations](docs/capstone/MLS_SCHEMA.md)
+- [Project Reflection](docs/capstone/REFLECTION.md)
+
+## Testing
+
+The final regression run passed 48 Python tests and 39 individual TypeScript checks. Live local database queries, Docker communication, semantic retrieval, recommendations and local RAG generation were also tested.
 
 ## Data Sources
 
@@ -163,8 +169,8 @@ Email delivery requires explicit approval. Personal accounts are not part of the
 
 ## Current Status
 
-Core property search, market analytics, semantic search, recommendations and local communication workflows have been implemented and tested.
+Core property search, market analytics, semantic search, recommendations, RAG and local communication workflows have been implemented and tested.
 
-Remaining work includes live OpenClaw and WhatsApp connectivity, dedicated email integration and the final demonstration.
+Local Qwen inference and basic function calling were tested successfully. The attempted OpenClaw model-serving integration encountered an MPS memory limitation. Live OpenClaw execution and WhatsApp connectivity remain unverified. Email drafting and approval work locally, with external delivery disabled.
 
 Historical analytics depend on available MLS records. Comparable-sale estimates are indicative and are not formal appraisals.
