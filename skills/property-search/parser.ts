@@ -31,7 +31,7 @@ export async function parsePropertyQuery(
   );
 
   const priceMatch = queryWithoutHOA.match(
-    /\b(?:under|below|less than|max(?:imum)?(?: price)?(?: of)?|(?:my\s+)?budget(?:\s+is|\s+of)?)\s+\$?([\d,]+(?:\.\d+)?)\s*(million|thousand|[km])?(?![\w.])/i
+    /\b(?:under|below|less than|max(?:imum)?(?: price)?(?: of)?|(?:my\s+)?budget(?:\s+is|\s+of)?)\s+\$?([\d,]+(?:\.\d+)?)\s*(million|thousand|[km])?(?!\w|\.\d)/i
   );
 
   const bedsMatch = query.match(

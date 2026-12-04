@@ -6,6 +6,31 @@ const cases: Array<{
   expected: Partial<PropertyFilters>;
 }> = [
   {
+    query: "Find single family homes in Irvine under $2 million.",
+    expected: { city: "Irvine", type: "SingleFamilyResidence", maxPrice: 2000000 }
+  },
+  {
+    query: "Under $2M.",
+    expected: { maxPrice: 2000000 }
+  },
+  {
+    query: "Under $1.5 million.",
+    expected: { maxPrice: 1500000 }
+  },
+  {
+    query: "Under $500k.",
+    expected: { maxPrice: 500000 }
+  },
+  {
+    query: "Under $2,000,000.",
+    expected: { maxPrice: 2000000 }
+  },
+  {
+    query: "Under $750 thousand.",
+    expected: { maxPrice: 750000 }
+  },
+
+  {
     query: "My budget is $2 million",
     expected: { maxPrice: 2000000 }
   },

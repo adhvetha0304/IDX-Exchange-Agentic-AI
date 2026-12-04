@@ -26,7 +26,7 @@ def parse_property_query(query):
     )
 
     price = re.search(
-        r"\b(?:under|below|less than|max(?:imum)?(?: price)?(?: of)?)\s+\$?([\d,]+(?:\.\d+)?)\s*(million|thousand|[km])?(?![\w.])",
+        r"\b(?:under|below|less than|max(?:imum)?(?: price)?(?: of)?|(?:my\s+)?budget(?:\s+is|\s+of)?)\s+\$?([\d,]+(?:\.\d+)?)\s*(million|thousand|[km])?(?!\w|\.\d)",
         without_hoa, re.I
     )
 
