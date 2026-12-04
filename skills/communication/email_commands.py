@@ -1,4 +1,5 @@
 from email_service import EmailService
+from email_scheduler import EmailScheduler
 from email_transport import deliver_local
 from formatting import remove_emojis
 
@@ -8,6 +9,7 @@ class EmailCommands:
     def __init__(self, assistant, call_agent, smtp_port=None):
         self.assistant = assistant
         self.service = EmailService(call_agent)
+        self.scheduler = EmailScheduler(self.service)
         self.smtp_port = smtp_port
 
     def format_draft(self, draft):
@@ -26,6 +28,29 @@ class EmailCommands:
 
         if not parts or parts[0].lower() != "/email":
             return None
+
+        if len(parts) >= 4 and parts[1] == "weekly":
+            self.scheduler.register_report(
+                parts[2], " ".join(parts[3:])
+            )
+            return "Weekly report registered for this session. No email has been sent."
+
+        if len(parts) == 2 and parts[1] == "tick":
+            result = self.scheduler.tick()
+            return (
+                f"Prepared {len(result['drafts'])} drafts. "
+                f"Failures: {result['failures']}. "
+                "No email has been sent."
+            )
+
+        if len(parts) == 2 and parts[1] == "pending":
+            with self.service.queue.lock:
+                pending = [
+                    f"{draft['draftId']}: {draft['subject']}"
+                    for draft in self.service.queue.drafts.values()
+                    if draft["status"] == "pending_approval"
+                ]
+            return "\n".join(pending) or "No pending drafts."
 
         if len(parts) == 3 and parts[1] == "summary":
             draft = self.service.property_summary(
@@ -91,8 +116,8 @@ class EmailCommands:
                     return "Local delivery blocked or unsuccessful."
             try:
                 result = self.service.queue.delivery_preview(parts[2])
-            except PermissionError:
-                return "Delivery blocked. The draft must be approved before delivery. No email has been sent."
+            except (PermissionError, KeyError, ValueError):
+                return "Delivery blocked. A valid draft must be approved before delivery. No email has been sent."
             return (
                 f"Delivery status: {result['status']}. "
                 "No email has been sent."
@@ -100,6 +125,9 @@ class EmailCommands:
 
         return (
             "Email commands:\n"
+            "/email weekly RECIPIENT CITY\n"
+            "/email tick\n"
+            "/email pending\n"
             "/email summary RECIPIENT\n"
             "/email market RECIPIENT CITY\n"
             "/email recommend RECIPIENT first one\n"

@@ -36,11 +36,28 @@ The communication layer was also tested with the actual
 local MLS database through Docker. Property searches,
 market statistics and recommendations worked successfully.
 
-## Pending
+## OpenClaw integration
 
-- Connect an authorized WhatsApp account.
-- Add typing indicators and live message handling.
-- Test authenticated user sessions.
+The restricted OpenClaw plugin connects WhatsApp messages
+to the local orchestrator through an authenticated HTTP bridge.
 
-The current version is a single-session local demo.
-No WhatsApp messages or emails are sent.
+Live WhatsApp routing has been verified with synthetic data.
+The database-backed bridge has separately been verified with
+property searches, market statistics, recommendations and
+follow-up questions.
+
+## Live local backend
+
+Start the backend using:
+
+    IDX_BRIDGE_TOKEN=<64-character-hex-token> .venv/bin/python -B scripts/demo.py --bridge
+
+The bridge binds to localhost and requires authentication.
+
+## Limitations
+
+The current version supports a single authorized user.
+End-to-end WhatsApp testing with actual MLS results remains
+pending authorization and verification.
+
+External email delivery is disabled.

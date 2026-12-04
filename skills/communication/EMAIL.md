@@ -17,6 +17,7 @@ and recommendation results to prepare client emails.
 - email_triggers.py: property alerts and weekly report triggers
 - email_service.py: integration with existing agents
 - email_transport.py: restricted local SMTP delivery
+- email_scheduler.py: session-based scheduled draft generation
 
 ## Approval workflow
 
@@ -39,9 +40,13 @@ and response formatting.
 Saved searches, draft storage and report tracking are
 maintained in memory for the local demonstration.
 
-Saved-search checks and weekly reports require explicit
-invocation. Continuous monitoring and persistent scheduling
-are not enabled.
+Saved-search checks and weekly reports can be triggered
+manually or by the five-minute scheduler while the bridge
+is running. Subscriptions do not persist across restarts.
+
+Database-backed weekly report generation and duplicate
+prevention have been verified using a manual scheduler tick.
+Automatic timing with actual MLS data remains unverified.
 
 Independent search sessions, photo attachments,
 authenticated reviewers and authorized email delivery

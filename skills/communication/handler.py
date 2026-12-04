@@ -11,6 +11,13 @@ class WhatsAppHandler:
         self.lock = Lock()
         self.email = EmailCommands(assistant, call_agent, smtp_port=smtp_port) if call_agent is not None else None
 
+    def scheduled_tick(self):
+        with self.lock:
+            if self.email is None:
+                return {"drafts": [], "failures": 0, "sent": False}
+
+            return self.email.scheduler.tick()
+
     def handle(self, message, user_id):
         if user_id != self.user_id:
             return "This session is not available."

@@ -53,7 +53,7 @@ export function createTransport(token) {
             });
         });
 
-        req.setTimeout(12000, () => {
+        req.setTimeout(360000, () => {
             req.destroy(new Error("Backend timeout"));
         });
 

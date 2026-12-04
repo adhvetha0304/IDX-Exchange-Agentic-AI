@@ -136,7 +136,7 @@ The local interface has been tested against the MLS database. Live WhatsApp conn
 
 Implemented property summary drafts, saved-search alerts, weekly market reports and recommendation digests.
 
-Drafts require human approval. Local SMTP transmission has been tested. External email delivery remains disabled pending authorized SMTP configuration. Saved-search and weekly-report triggers have been tested locally, without a persistent scheduler.
+Drafts require human approval. Local SMTP transmission has been tested. External email delivery remains disabled pending authorized SMTP configuration. Saved-search and weekly-report triggers have been tested locally. The bridge includes a five-minute scheduler with in-memory subscriptions. Database-backed weekly report generation and duplicate prevention have been verified through a manual scheduler tick.
 
 ### Week 12 — Capstone Integration
 

@@ -94,7 +94,17 @@ def orchestrate(message, registry, session=None):
                 "results": {"propertySearchAgent": result}
             }
 
-        if not intents and session.awaitingPropertyDetails:
+        if not intents and (
+            session.awaitingPropertyDetails
+            or (
+                session.lastIntent == "propertySearchAgent"
+                and re.search(
+                    r"\b(beds?|bedrooms?|baths?|bathrooms?|budget|price|under|below|above|pool|view|hoa|sqft|square feet|cheaper|expensive|condos?|townhouses?|townhomes?|homes?)\b",
+                    message,
+                    re.IGNORECASE
+                )
+            )
+        ):
             intents = ["propertySearchAgent"]
 
         if "recommendationAgent" in intents:

@@ -43,7 +43,7 @@ The live Docker integration test successfully returned property and market resul
 
 ## Current limitations
 
-The recommendation worker reports an incomplete embedding index. The RAG worker reports missing knowledge documents. Both connections work, but their final outputs still need validation.
+The recommendation worker uses the completed local embedding index. Recommendation results, comparable-sale estimates and knowledge retrieval have been validated through the local database-backed bridge.
 
 Intent routing is rule-based. Session memory is intended for a single-user local demonstration. Model-driven OpenClaw invocation has not yet been verified.
 

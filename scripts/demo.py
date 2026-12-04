@@ -64,6 +64,24 @@ try:
     time.sleep(2)
     assert all(p.poll() is None for p in processes)
 
+    if sys.argv[1:] == ["--bridge"]:
+        import re
+
+        token = os.environ.get("IDX_BRIDGE_TOKEN", "")
+
+        if not re.fullmatch(r"[a-f0-9]{64}", token):
+            raise ValueError("Valid bridge token required.")
+
+        subprocess.run([
+            python, "-B",
+            "skills/communication/bridge_live.py"
+        ], cwd=root, env={
+            **env,
+            "IDX_BRIDGE_TOKEN": token
+        }, check=True)
+
+        raise SystemExit(0)
+
     print("IDX Real Estate Assistant")
     print("Local demonstration. Type exit to stop.", flush=True)
 
