@@ -1,12 +1,14 @@
 from email_service import EmailService
+from email_transport import deliver_local
 from formatting import remove_emojis
 
 
 class EmailCommands:
 
-    def __init__(self, assistant, call_agent):
+    def __init__(self, assistant, call_agent, smtp_port=None):
         self.assistant = assistant
         self.service = EmailService(call_agent)
+        self.smtp_port = smtp_port
 
     def format_draft(self, draft):
         return remove_emojis(
@@ -16,7 +18,7 @@ class EmailCommands:
             f"To: {draft['to']}\n"
             f"Subject: {draft['subject']}\n\n"
             f"{draft['body']}\n\n"
-            "No email has been sent."
+            + ("Email delivered to the local test receiver." if draft["sent"] else "No email has been sent.")
         )
 
     def handle(self, message):
@@ -81,6 +83,12 @@ class EmailCommands:
             )
 
         if len(parts) == 3 and parts[1] == "delivery":
+            if self.smtp_port is not None:
+                try:
+                    deliver_local(self.service.queue, parts[2], self.smtp_port)
+                    return "Email delivered to the local test receiver."
+                except (PermissionError, RuntimeError, ValueError, OSError):
+                    return "Local delivery blocked or unsuccessful."
             try:
                 result = self.service.queue.delivery_preview(parts[2])
             except PermissionError:

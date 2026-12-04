@@ -120,7 +120,7 @@ Indexed the official Real Estate Data Analyst Primer, Trestle metadata documenta
 
 Integrated property search, market statistics, semantic search, recommendations, knowledge retrieval and email drafting into a shared orchestration layer.
 
-The system supports mixed requests and follow-up property selections. Local orchestration has been tested; live model-driven OpenClaw execution remains pending.
+The system supports mixed requests and follow-up property selections. Local orchestration has been tested inside Docker. OpenClaw has connected to the local inference server, but model-driven agent routing still requires validation.
 
 [Orchestrator](skills/orchestrator/)
 
@@ -136,7 +136,7 @@ The local interface has been tested against the MLS database. Live WhatsApp conn
 
 Implemented property summary drafts, saved-search alerts, weekly market reports and recommendation digests.
 
-Drafts require human approval. Live email delivery is disabled pending dedicated account configuration. Saved-search and weekly-report triggers have been tested locally, without a persistent scheduler.
+Drafts require human approval. Local SMTP transmission has been tested. External email delivery remains disabled pending authorized SMTP configuration. Saved-search and weekly-report triggers have been tested locally, without a persistent scheduler.
 
 ### Week 12 — Capstone Integration
 
@@ -150,7 +150,7 @@ Capstone documentation:
 
 ## Testing
 
-The final regression run passed 48 Python tests and 39 individual TypeScript checks. Live local database queries, Docker communication, semantic retrieval, recommendations and local RAG generation were also tested.
+The final regression run passed 51 Python tests and 39 individual TypeScript checks. Live local database queries, Docker communication, semantic retrieval, recommendations and local RAG generation were also tested.
 
 ## Data Sources
 
@@ -171,6 +171,20 @@ Email delivery requires explicit approval. Personal accounts are not part of the
 
 Core property search, market analytics, semantic search, recommendations, RAG and local communication workflows have been implemented and tested.
 
-Local Qwen inference and basic function calling were tested successfully. The attempted OpenClaw model-serving integration encountered an MPS memory limitation. Live OpenClaw execution and WhatsApp connectivity remain unverified. Email drafting and approval work locally, with external delivery disabled.
+Local Qwen inference and basic function calling were tested successfully. Local model serving through MLX has been tested with OpenClaw. Full model-driven agent execution and live WhatsApp connectivity remain unverified. Email drafting and approval work locally, with external delivery disabled.
 
 Historical analytics depend on available MLS records. Comparable-sale estimates are indicative and are not formal appraisals.
+
+## Local Demonstration
+
+Run the local assistant with:
+
+    .venv/bin/python -B scripts/demo.py
+
+The demonstration requires the configured local MLS database,
+local model files and dedicated Docker environment.
+Enter exit to stop the assistant and its workers.
+
+Local BGE embeddings are used as an alternative to the OpenAI
+embedding model specified in the internship milestones.
+Acceptance of this substitution has not been confirmed.

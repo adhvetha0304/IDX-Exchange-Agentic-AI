@@ -1,5 +1,6 @@
 import json
 import subprocess
+from pathlib import Path
 
 from orchestrator import AgentRegistry, orchestrate
 from session import Session
@@ -26,12 +27,18 @@ def call_agent(name, value):
         raise ValueError("Invalid agent input.")
 
     result = subprocess.run(
-        ["python3", "-B", CLIENTS[name], "--", str(value)],
+        (
+            ["docker", "--host", f"unix://{Path.home()}/.colima/idx-secure/docker.sock", "exec",
+             "openclaw-sbx-workspace-18a1dc58f08c28157fa44e9a89e4b866",
+             "python3", "-B", CLIENTS[name], "--", str(value)]
+            if not Path("/workspace").is_dir()
+            else ["python3", "-B", CLIENTS[name], "--", str(value)]
+        ),
         capture_output=True,
         text=True,
         check=True,
         timeout=330,
-        env={"PATH": "/usr/local/bin:/usr/bin:/bin"}
+        env={"PATH": "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin", "DOCKER_CONFIG": str(Path.home() / ".openclaw-idx-internship/docker-config")}
     )
 
     payload = json.loads(result.stdout)

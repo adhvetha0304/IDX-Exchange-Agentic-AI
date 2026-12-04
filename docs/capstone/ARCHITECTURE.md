@@ -5,7 +5,7 @@
 ~~~mermaid
 flowchart TD
     U[User] --> W[WhatsApp - pending connection]
-    W --> O[OpenClaw - live integration pending]
+    W --> O[OpenClaw - agent routing pending]
     O --> H[Communication handler]
     T[Local test interface] --> H
     H --> R[Orchestrator]
@@ -33,7 +33,7 @@ flowchart TD
     KW --> KD[(Knowledge index)]
     KD --> G[Local Qwen answer generation]
     D --> Q[Human approval queue]
-    Q --> SMTP[Email delivery - pending]
+    Q --> SMTP[Local SMTP test receiver]
 ~~~
 
 ## Implementation
@@ -64,6 +64,6 @@ flowchart TD
 
 The current implementation supports a single demonstration session.
 Official reference documents have been indexed and local RAG generation has been tested. Generated answers should still be checked against their sources.
-The attempted local inference server encountered an MPS memory limitation. Live model-driven OpenClaw execution and WhatsApp connectivity remain unverified. External email delivery is disabled.
+Local inference through MLX has been connected to OpenClaw. Full agent routing and live WhatsApp connectivity remain unverified. Local SMTP transmission has been tested; external delivery is disabled.
 Comparable-sale estimates are not formal appraisals.
 Historical analytics depend on available MLS records.

@@ -5,11 +5,11 @@ from email_commands import EmailCommands
 
 class WhatsAppHandler:
 
-    def __init__(self, assistant, call_agent=None):
+    def __init__(self, assistant, call_agent=None, smtp_port=None):
         self.assistant = assistant
         self.user_id = "idx-demo-user"
         self.lock = Lock()
-        self.email = EmailCommands(assistant, call_agent) if call_agent is not None else None
+        self.email = EmailCommands(assistant, call_agent, smtp_port=smtp_port) if call_agent is not None else None
 
     def handle(self, message, user_id):
         if user_id != self.user_id:
@@ -31,7 +31,7 @@ class WhatsAppHandler:
                         return draft
                 result = self.assistant.handle(message)
                 if message.casefold() == 'reset' and self.email is not None:
-                    self.email = EmailCommands(self.assistant, self.email.service.call_agent)
+                    self.email = EmailCommands(self.assistant, self.email.service.call_agent, smtp_port=self.email.smtp_port)
                 return format_for_whatsapp(result)
             except Exception:
                 return "Sorry, I hit an issue. Please try again."

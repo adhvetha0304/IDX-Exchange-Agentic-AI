@@ -10,6 +10,6 @@ Another thing I learned was that getting individual agents to work is very diffe
 
 I also wanted to make sure the system was secure, which is why I kept database credentials outside the Docker sandbox and implemented an approval process for email drafts.
 
-I also implemented local RAG using the real estate reference documents and a local language model. Running the model directly worked, but integrating it through a serving interface was more challenging because of memory limitations on my Mac. There is still room for improvement, particularly in retrieval speed and live communication integrations.
+I also implemented local RAG using the real estate reference documents and a local language model. Running the model directly worked, but setting up a serving interface was more challenging because of memory limitations on my Mac. Using MLX helped establish a local inference connection with OpenClaw. There is still room for improvement, particularly in retrieval speed and live communication integrations.
 
 Overall, I enjoyed working on this project because it gave me an opportunity to apply my technical knowledge to an actual industry use case and learn several new tools along the way.

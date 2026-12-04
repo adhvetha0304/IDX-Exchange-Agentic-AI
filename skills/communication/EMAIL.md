@@ -16,13 +16,14 @@ and recommendation results to prepare client emails.
 - email_queue.py: draft storage and approval workflow
 - email_triggers.py: property alerts and weekly report triggers
 - email_service.py: integration with existing agents
+- email_transport.py: restricted local SMTP delivery
 
 ## Approval workflow
 
 Every draft starts with pending_approval status.
 A draft can be approved or rejected after review.
 Unapproved and rejected drafts cannot proceed to delivery.
-Approved drafts can be previewed, but delivery is disabled.
+Approved drafts can be previewed. Local SMTP test delivery is optional and disabled by default.
 
 ## Testing
 
@@ -46,4 +47,4 @@ Independent search sessions, photo attachments,
 authenticated reviewers and authorized email delivery
 remain pending.
 
-No actual emails are sent.
+SMTP transmission to a temporary localhost receiver has been verified using synthetic emails. External delivery is not enabled.

@@ -1,5 +1,5 @@
 import unittest
-from unittest.mock import Mock
+from unittest.mock import Mock, patch
 from datetime import datetime, timezone, timedelta
 
 from formatting import format_for_whatsapp, remove_emojis
@@ -169,6 +169,47 @@ class CommunicationTests(unittest.TestCase):
         with self.assertRaises(RuntimeError):
             service.market_report(self.recipient, "Irvine")
         self.assertEqual(len(service.queue.drafts), 0)
+
+
+    def test_local_delivery_commands(self):
+        handler = WhatsAppHandler(Mock(), Mock(), smtp_port=2525)
+        queue = handler.email.service.queue
+        draft = queue.add(build_email(
+            "property_summary", "client@example.test", cards=self.cards
+        ))
+        draft_id = draft["draftId"]
+        user = "idx-demo-user"
+
+        with patch("email_transport.smtplib.SMTP") as smtp:
+            smtp.return_value.__enter__.return_value.send_message.return_value = {}
+            command = "/email delivery " + draft_id
+
+            self.assertIn("blocked", handler.handle(command, user))
+            smtp.assert_not_called()
+
+            self.assertIn("approved", handler.handle("/email approve " + draft_id, user))
+            self.assertIn("delivered", handler.handle(command, user))
+            self.assertTrue(queue.preview(draft_id)["sent"])
+            self.assertIn("delivered", handler.handle("/email preview " + draft_id, user))
+
+            self.assertIn("blocked", handler.handle(command, user))
+            self.assertEqual(smtp.call_count, 1)
+
+    def test_local_delivery_recipient_restriction(self):
+        handler = WhatsAppHandler(Mock(), Mock(), smtp_port=2525)
+        queue = handler.email.service.queue
+        draft = queue.add(build_email(
+            "property_summary", "client@example.invalid", cards=self.cards
+        ))
+        draft_id = draft["draftId"]
+        queue.review(draft_id, "approve")
+
+        with patch("email_transport.smtplib.SMTP") as smtp:
+            result = handler.handle(
+                "/email delivery " + draft_id, "idx-demo-user"
+            )
+            self.assertIn("blocked", result)
+            smtp.assert_not_called()
 
 
 if __name__ == "__main__":
