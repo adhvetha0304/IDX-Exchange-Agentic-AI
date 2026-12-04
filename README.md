@@ -128,7 +128,7 @@ The system supports mixed requests and follow-up property selections. Local orch
 
 Implemented a local communication handler with formatted property results, market summaries, recommendations and conversation memory.
 
-The local interface has been tested against the MLS database. Live WhatsApp connectivity remains pending.
+The local interface has been tested against the MLS database. Live WhatsApp connectivity has been verified using synthetic agent responses through an authenticated OpenClaw bridge.
 
 [Communication Module](skills/communication/)
 
@@ -171,7 +171,7 @@ Email delivery requires explicit approval. Personal accounts are not part of the
 
 Core property search, market analytics, semantic search, recommendations, RAG and local communication workflows have been implemented and tested.
 
-Local Qwen inference and basic function calling were tested successfully. Local model serving through MLX has been tested with OpenClaw. Full model-driven agent execution and live WhatsApp connectivity remain unverified. Email drafting and approval work locally, with external delivery disabled.
+Local Qwen inference and basic function calling were tested successfully. Local model serving through MLX has been tested with OpenClaw. Live WhatsApp interception, property response formatting, market summaries, knowledge responses and session reset passed using synthetic agent data. Live MLS-backed WhatsApp retrieval and full model-driven agent execution remain unverified. Email drafting and approval work locally, with external delivery disabled.
 
 Historical analytics depend on available MLS records. Comparable-sale estimates are indicative and are not formal appraisals.
 
@@ -188,3 +188,11 @@ Enter exit to stop the assistant and its workers.
 Local BGE embeddings are used as an alternative to the OpenAI
 embedding model specified in the internship milestones.
 Acceptance of this substitution has not been confirmed.
+
+## WhatsApp Integration
+
+The custom OpenClaw plugin forwards authorized direct messages to the local assistant through an authenticated loopback HTTP endpoint.
+
+Live tests passed property response formatting, market summaries, knowledge responses with source attribution and session reset using synthetic data.
+
+The bridge uses a sender allowlist, disabled groups, bounded requests and temporary authentication tokens. Actual MLS-backed WhatsApp retrieval, recommendations and external email delivery remain unverified.

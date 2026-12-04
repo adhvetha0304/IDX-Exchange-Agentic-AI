@@ -4,8 +4,8 @@
 
 ~~~mermaid
 flowchart TD
-    U[User] --> W[WhatsApp - pending connection]
-    W --> O[OpenClaw - agent routing pending]
+    U[User] --> W[WhatsApp - synthetic integration verified]
+    W --> O[OpenClaw - authenticated bridge]
     O --> H[Communication handler]
     T[Local test interface] --> H
     H --> R[Orchestrator]
@@ -64,6 +64,12 @@ flowchart TD
 
 The current implementation supports a single demonstration session.
 Official reference documents have been indexed and local RAG generation has been tested. Generated answers should still be checked against their sources.
-Local inference through MLX has been connected to OpenClaw. Full agent routing and live WhatsApp connectivity remain unverified. Local SMTP transmission has been tested; external delivery is disabled.
+Local inference through MLX has been connected to OpenClaw. Live WhatsApp integration has been verified using synthetic agent responses. Live MLS-backed retrieval and full model-driven routing remain unverified. Local SMTP transmission has been tested; external delivery is disabled.
 Comparable-sale estimates are not formal appraisals.
 Historical analytics depend on available MLS records.
+
+## WhatsApp Communication Path
+
+WhatsApp -> Restricted OpenClaw Gateway -> IDX Plugin -> Authenticated HTTP Bridge -> WhatsApp Handler -> Orchestrator -> Agent Interface -> Response Formatter -> WhatsApp.
+
+The live integration uses synthetic agent responses. Database-backed agents were tested separately through the local runtime.

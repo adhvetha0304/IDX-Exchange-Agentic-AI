@@ -1,0 +1,20 @@
+{
+  "id": "idx-real-estate",
+  "name": "IDX Real Estate Assistant",
+  "description": "Restricted WhatsApp integration for the IDX assistant.",
+  "configSchema": {
+    "type": "object",
+    "additionalProperties": false,
+    "properties": {
+      "allowedSender": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "allowedSender"
+    ]
+  },
+  "activation": {
+    "onStartup": true
+  }
+}

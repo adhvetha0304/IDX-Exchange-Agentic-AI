@@ -13,3 +13,7 @@ I also wanted to make sure the system was secure, which is why I kept database c
 I also implemented local RAG using the real estate reference documents and a local language model. Running the model directly worked, but setting up a serving interface was more challenging because of memory limitations on my Mac. Using MLX helped establish a local inference connection with OpenClaw. There is still room for improvement, particularly in retrieval speed and live communication integrations.
 
 Overall, I enjoyed working on this project because it gave me an opportunity to apply my technical knowledge to an actual industry use case and learn several new tools along the way.
+
+## WhatsApp Integration
+
+Connecting WhatsApp to the existing assistant required a custom OpenClaw plugin and an authenticated local HTTP bridge. The live tests verified property response formatting, market summaries, knowledge responses and session reset using synthetic data. Connecting the live channel to authorized MLS-backed workflows remains a future improvement.
