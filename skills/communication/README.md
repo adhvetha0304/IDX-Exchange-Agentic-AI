@@ -24,7 +24,7 @@ the program.
 
 - Up to 5 matching or recommended properties.
 - Clean text without decorative emojis.
-- Internal listing IDs are removed.
+- Property search results include listing IDs for property identification.
 - Responses are limited to 4000 characters.
 
 ## Testing
@@ -57,7 +57,15 @@ The bridge binds to localhost and requires authentication.
 ## Limitations
 
 The current version supports a single authorized user.
-End-to-end WhatsApp testing with actual MLS results remains
-pending authorization and verification.
+End-to-end WhatsApp testing with actual MLS results was
+completed on December 3, 2026.
+
+Verified workflows include property search, conversational
+refinement, recommendations, comparable-sale estimates,
+market analytics, RAG retrieval, mixed-intent routing,
+email draft generation and approval enforcement.
+
+Observed response times ranged from approximately one second
+for simple requests to 104 seconds for recommendations.
 
 External email delivery is disabled.

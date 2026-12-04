@@ -1,3 +1,4 @@
+import re
 from datetime import datetime, timezone
 from email_templates import valid_recipient
 
@@ -12,7 +13,9 @@ class EmailScheduler:
         if not valid_recipient(recipient):
             raise ValueError("Invalid recipient.")
 
-        if not isinstance(city, str) or not city.strip():
+        if not isinstance(city, str) or not re.fullmatch(
+            r"[A-Za-z .'-]{1,100}", city.strip()
+        ) or not re.search(r"[A-Za-z]", city):
             raise ValueError("Invalid city.")
 
         if len(self.reports) >= 100:

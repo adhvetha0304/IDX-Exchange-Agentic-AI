@@ -53,3 +53,13 @@ authenticated reviewers and authorized email delivery
 remain pending.
 
 SMTP transmission to a temporary localhost receiver has been verified using synthetic emails. External delivery is not enabled.
+
+## Live WhatsApp verification
+
+On December 3, 2026, a database-backed weekly market report
+was generated and previewed through WhatsApp. Delivery
+without approval was correctly blocked. No email was sent.
+
+Automatic scheduler execution was observed during the live
+session. City validation was strengthened and tested after
+a malformed subscription was identified.
