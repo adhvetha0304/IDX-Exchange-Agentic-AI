@@ -112,7 +112,7 @@ Historical sold properties are used to calculate indicative comparable-sale pric
 
 Implemented document ingestion, overlapping text chunks, local embeddings and top-four context retrieval.
 
-Indexed the official Real Estate Data Analyst Primer, Trestle metadata documentation and an Irvine market summary into 273 chunks. Local BGE retrieval and Qwen2.5-1.5B-Instruct answer generation have been tested, including the Docker bridge and insufficient-context handling.
+Indexed the official Real Estate Data Analyst Primer, Trestle metadata documentation and an Irvine market summary into 273 chunks. Local BGE retrieval and Qwen2.5-1.5B-Instruct-4bit answer generation have been tested, including the Docker bridge and insufficient-context handling.
 
 [RAG Agent](skills/rag/)
 

@@ -1,7 +1,7 @@
 # Local RAG
 
 The RAG agent uses BAAI/bge-small-en-v1.5 for embeddings
-and Qwen2.5-1.5B-Instruct for local answer generation.
+and Qwen2.5-1.5B-Instruct-4bit for local answer generation.
 
 ## Knowledge base
 
@@ -18,8 +18,11 @@ matching and returns the top four chunks.
 
 ## Generation
 
-The local model runs through PyTorch with Apple MPS
-acceleration. Generation uses the retrieved context and
+Requires mlx-lm and local model weights in
+`.index/Qwen2.5-1.5B-Instruct-4bit`.
+
+The local model runs through MLX LM with 4-bit quantization
+on Apple silicon. Generation uses the retrieved context and
 returns an answer with source references.
 
 Unavailable information is reported as insufficient context.
@@ -33,6 +36,8 @@ Unavailable information is reported as insufficient context.
 - Bathroom count accuracy was verified after prompt refinement.
 
 The two live bridge requests took 35.13 and 38.28 seconds.
+A live WhatsApp request completed in approximately 22 seconds
+after switching to the quantized model.
 Response times vary depending on the question.
 
 ## Security

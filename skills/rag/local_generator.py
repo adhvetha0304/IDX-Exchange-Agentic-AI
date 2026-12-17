@@ -4,12 +4,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-MODEL_PATH = ROOT / ".index" / "Qwen2.5-1.5B-Instruct"
+MODEL_PATH = ROOT / ".index" / "Qwen2.5-1.5B-Instruct-4bit"
 
 
 def generate(prompt):
-    import torch
-    from transformers import AutoTokenizer, AutoModelForCausalLM
+    from mlx_lm import load, generate as mlx_generate
 
     with socket.socket() as sock:
         try:
@@ -19,30 +18,13 @@ def generate(prompt):
         else:
             raise RuntimeError("Network restriction failed.")
 
-    if not torch.backends.mps.is_available():
-        raise RuntimeError("GPU acceleration unavailable.")
-
     if not isinstance(prompt, str) or not 1 <= len(prompt) <= 20000:
         raise ValueError("Invalid generation prompt.")
 
     if MODEL_PATH.is_symlink() or not MODEL_PATH.is_dir():
         raise RuntimeError("Invalid local model path.")
 
-    tokenizer = AutoTokenizer.from_pretrained(
-        MODEL_PATH,
-        local_files_only=True,
-        trust_remote_code=False
-    )
-
-    model = AutoModelForCausalLM.from_pretrained(
-        MODEL_PATH,
-        local_files_only=True,
-        trust_remote_code=False,
-        use_safetensors=True,
-        dtype=torch.float16
-    ).to("mps")
-
-    model.eval()
+    model, tokenizer = load(str(MODEL_PATH))
 
     messages = [
         {
@@ -68,21 +50,11 @@ def generate(prompt):
         messages, tokenize=False, add_generation_prompt=True
     )
 
-    inputs = tokenizer(text, return_tensors="pt").to("mps")
-
-    if inputs["input_ids"].shape[1] > 4096:
+    if len(tokenizer.encode(text)) > 4096:
         raise ValueError("Generation input too long.")
 
-    with torch.inference_mode():
-        output = model.generate(
-            **inputs,
-            max_new_tokens=160,
-            do_sample=False
-        )
-
-    answer = tokenizer.decode(
-        output[0, inputs["input_ids"].shape[1]:].cpu(),
-        skip_special_tokens=True
+    answer = mlx_generate(
+        model, tokenizer, prompt=text, max_tokens=160
     ).strip()
 
     if not answer:
